@@ -21,7 +21,7 @@ SignalY is a comprehensive R toolkit for extracting latent signals from panel da
 
 | Feature | Description |
 |---------|-------------|
-| **Horseshoe Regression** | Bayesian sparse selection via regularized Horseshoe priors (Piironen & Vehtari, 2017) with shrinkage profile diagnostics |
+| **Horseshoe Regression** | Bayesian sparse selection via regularized Horseshoe priors (Piironen & Vehtari, 2017) with shrinkage profile diagnostics and built-in projection predictive variable selection |
 | **PCA with Bootstrap Significance** | Principal components with block bootstrap confidence intervals and entropy-based topology analysis |
 | **Dynamic Factor Models** | Bai & Ng (2002) information criteria for automatic factor selection with VAR dynamics |
 | **Wavelet Decomposition** | MODWT via Daubechies wavelets with multi-resolution variance analysis (Percival & Walden, 2000) |
@@ -37,28 +37,31 @@ SignalY is a comprehensive R toolkit for extracting latent signals from panel da
 SignalY is organized around three analytical layers that can be used independently or chained together:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                     signal_analysis()                           │
-│              Master orchestrator with print/summary/plot        │
-├──────────────┬──────────────────────┬───────────────────────────┤
-│  COLUMN      │  SERIES              │  PERSISTENCE              │
-│  SELECTION   │  DECOMPOSITION       │  ANALYSIS                 │
-│              │                      │                           │
-│ fit_horseshoe│ filter_wavelet       │ test_unit_root            │
-│ pca_bootstrap│ filter_emd           │   ADF, PP, KPSS, ERS      │
-│ estimate_dfm │ filter_hpgc          │   Automated synthesis     │
-│              │ filter_all           │                           │
-├──────────────┴──────────────────────┴───────────────────────────┤
-│                      UTILITIES                                  │
-│  apply_to_columns · compute_entropy · iplot · interpolate_na    │
-└─────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────┐
+│                     signal_analysis()                                 │
+│              Master orchestrator with print/summary/plot              │
+├────────────────────────────┬──────────────────┬───────────────────────┤
+│  COLUMN                    │  SERIES          │  PERSISTENCE          │
+│  SELECTION                 │  DECOMPOSITION   │  ANALYSIS             │
+│                            │                  │                       │
+│ fit_horseshoe              │ filter_wavelet   │ test_unit_root        │
+│ select_by_projection       │ filter_emd       │ ADF, PP, KPSS, ERS    │
+│ select_by_shrinkage        │ filter_hpgc      │ Automated synthesis   │
+│ select_by_credible_interval│ filter_all       │                       │
+│ select_by_magnitude        │                  │                       │
+│ pca_bootstrap              │                  │                       │
+│ estimate_dfm               │                  │                       │
+├────────────────────────────┴──────────────────┴───────────────────────┤
+│                      UTILITIES                                        │
+│  apply_to_columns · compute_entropy · iplot · interpolate_na          │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
 ## Typical Workflow Scenarios
 
-**Scenario A — Column Selection Only:** You have a high-dimensional predictor matrix and need to identify which variables are structurally relevant. Use `fit_horseshoe()` for sparse Bayesian selection, `pca_bootstrap()` for factor structure, or `estimate_dfm()` for dynamic factors.
+**Scenario A — Column Selection Only:** You have a high-dimensional predictor matrix and need to identify which variables are structurally relevant. Use `fit_horseshoe()` for sparse Bayesian estimation, followed by one or more variable selection methods: `select_by_projection()` (predictive projection, most robust), `select_by_credible_interval()` (posterior intervals excluding zero), `select_by_shrinkage()` (kappa-based), or `select_by_magnitude()` (effect size screening). For factor structure discovery, use pca_bootstrap() or estimate_dfm() for dynamic factors.
 
 **Scenario B — Series Decomposition Only:** You have a univariate time series and need to extract its trend, cycle, and residual components. Use `filter_wavelet()`, `filter_emd()`, or `filter_hpgc()`.
 
