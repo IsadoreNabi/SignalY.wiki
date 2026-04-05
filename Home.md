@@ -28,7 +28,8 @@ SignalY is a comprehensive R toolkit for extracting latent signals from panel da
 | **Empirical Mode Decomposition** | Data-adaptive IMF extraction for non-stationary and non-linear signals (Huang et al., 1998) |
 | **HP-GC Bayesian Filter** | Grant & Chan (2017) unobserved-components Hodrick-Prescott with MCMC-estimated smoothing |
 | **Unit Root Battery** | ADF, Phillips-Perron, KPSS, and ERS tests with automated synthesis and persistence classification |
-| **Integrated Orchestrator** | `signal_analysis()` runs all methods in a single call with automated interpretation |
+| **Interactive Visualization** | `plot()` and `iplot()` produce interactive plotly dashboards with filter trends, coefficient profiles, PCA loadings, and DFM factor panels |
+| **Integrated Orchestrator** | `signal_analysis()` runs all methods in a single call with automated interpretation, supporting both string and formula interfaces |
 
 ---
 
@@ -39,7 +40,7 @@ SignalY is organized around three analytical layers that can be used independent
 ```
 ┌───────────────────────────────────────────────────────────────────────┐
 │                     signal_analysis()                                 │
-│              Master orchestrator with print/summary/plot              │
+│         Master orchestrator with print / summary / plot (plotly)      │
 ├────────────────────────────┬──────────────────┬───────────────────────┤
 │  COLUMN                    │  SERIES          │  PERSISTENCE          │
 │  SELECTION                 │  DECOMPOSITION   │  ANALYSIS             │
@@ -53,7 +54,8 @@ SignalY is organized around three analytical layers that can be used independent
 │ estimate_dfm               │                  │                       │
 ├────────────────────────────┴──────────────────┴───────────────────────┤
 │                      UTILITIES                                        │
-│  apply_to_columns · compute_entropy · iplot · interpolate_na          │
+│  apply_to_columns · compute_entropy · iplot · validate_input          │
+│  block_bootstrap · interpolate_na · check_stationarity                │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -61,13 +63,13 @@ SignalY is organized around three analytical layers that can be used independent
 
 ## Typical Workflow Scenarios
 
-**Scenario A — Column Selection Only:** You have a high-dimensional predictor matrix and need to identify which variables are structurally relevant. Use `fit_horseshoe()` for sparse Bayesian estimation, followed by one or more variable selection methods: `select_by_projection()` (predictive projection, most robust), `select_by_credible_interval()` (posterior intervals excluding zero), `select_by_shrinkage()` (kappa-based), or `select_by_magnitude()` (effect size screening). For factor structure discovery, use pca_bootstrap() or estimate_dfm() for dynamic factors.
+**Scenario A — Column Selection Only:** You have a high-dimensional predictor matrix and need to identify which variables are structurally relevant. Use `fit_horseshoe()` for sparse Bayesian estimation, followed by one or more variable selection methods: `select_by_projection()` (predictive projection, most robust), `select_by_credible_interval()` (posterior intervals excluding zero), `select_by_shrinkage()` (kappa-based), or `select_by_magnitude()` (effect size screening). For factor structure discovery, use `pca_bootstrap()` or `estimate_dfm()` for dynamic factors.
 
-**Scenario B — Series Decomposition Only:** You have a univariate time series and need to extract its trend, cycle, and residual components. Use `filter_wavelet()`, `filter_emd()`, or `filter_hpgc()`.
+**Scenario B — Series Decomposition Only:** You have a univariate time series and need to extract its trend, cycle, and residual components. Use `filter_wavelet()`, `filter_emd()`, or `filter_hpgc()` individually, or `filter_all()` to run all three and compare.
 
 **Scenario C — Unit Root Analysis Only:** You need to characterize the persistence properties of a series. Use `test_unit_root()` for a comprehensive battery of tests with automated synthesis.
 
-**Scenario D — Mixed Workflow:** Select relevant variables → construct a composite signal → decompose it → test stationarity of extracted components. Use `signal_analysis()` to orchestrate the full pipeline, or chain the individual functions.
+**Scenario D — Full Pipeline:** Select relevant variables, construct a composite signal, decompose it, and test stationarity of extracted components. Use `signal_analysis()` to orchestrate the full pipeline with a single call, then `plot()` for an interactive plotly dashboard.
 
 ---
 
@@ -87,10 +89,18 @@ result <- signal_analysis(
   verbose = TRUE
 )
 
+# Formula interface also supported
+result <- signal_analysis(
+  data = data,
+  y_formula = Y ~ X1 + X2 + X3,
+  methods = c("pca", "unitroot"),
+  verbose = TRUE
+)
+
 # Inspect results
 print(result)
 summary(result)
-plot(result)
+plot(result)    # interactive plotly dashboard
 ```
 
 ---
@@ -104,7 +114,7 @@ plot(result)
   author = {Gómez Julián, José Mauricio},
   year = {2026},
   url = {https://github.com/IsadoreNabi/SignalY},
-  version = {1.1.1}
+  version = {1.1.2}
 }
 ```
 
